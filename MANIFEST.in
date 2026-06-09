@@ -1,0 +1,4 @@
+include README.md
+include LICENSE
+recursive-include moin_all_in_one_accessibility/templates *
+recursive-include moin_all_in_one_accessibility/static *

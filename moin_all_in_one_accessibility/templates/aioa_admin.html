@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All-in-One Accessibility – Settings</title>
+  <link rel="stylesheet" href="{{ url_for('all_in_one_accessibility.static', filename='css/aioa_admin.css') }}" />
+</head>
+<body>
+<div class="aioa-wrap">
+
+  <!-- Header -->
+  <div class="aioa-header">
+    <img src="{{ url_for('all_in_one_accessibility.static', filename='aioa-logo.svg') }}"
+         alt="AIOA Logo" class="aioa-logo" />
+    <h1>All in One Accessibility</h1>
+  </div>
+
+  <!-- Notices -->
+  <div class="aioa-notices">
+    <p class="aioa-notice-upgrade"><strong>NOTE:</strong> Currently, All in One Accessibility is dedicated to enhancing accessibility specifically for websites and online stores. Please <a href="https://ada.skynettechnologies.us/trial-subscription" target="_blank" rel="noopener noreferrer">Upgrade</a> to full version of All in One Accessibility Pro with 10 days free trial</p>
+    <p class="aioa-notice-cache">It may take a few seconds for changes to appear on your website. If you don't see the changes, try clearing your browser cache or checking in a private browsing window.</p>
+  </div>
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="aioa-flash aioa-flash--{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- Settings form -->
+  <form id="aioa-settings-form"
+        method="POST"
+        action="{{ url_for('all_in_one_accessibility.admin_save') }}">
+
+    <!-- Color Code -->
+    <div class="aioa-field">
+      <label for="aioa_color_code">Widget Hex Color Code</label>
+      <div class="aioa-color-row">
+        <span class="aioa-hash">#</span>
+        <input type="text" id="aioa_color_code" name="aioa_color_code"
+               maxlength="6" value="{{ settings.aioa_color_code }}"
+               pattern="[0-9A-Fa-f]{3,6}" required />
+        <span class="aioa-color-preview" id="color-preview"
+              style="background:#{{ settings.aioa_color_code }}"></span>
+      </div>
+      <small>Customizes the ADA Widget color — enter 6-digit hex without #</small>
+    </div>
+
+    <!-- Widget Position (hidden when precise positioning is ON) -->
+    <div class="aioa-field" id="std-pos-field"
+         style="{{ 'display:none' if settings.enable_widget_icon_position else '' }}">
+      <label for="aioa_place">Position of Accessibility Icon</label>
+      <select id="aioa_place" name="aioa_place">
+        {% for val, label in position_choices %}
+          <option value="{{ val }}" {% if settings.aioa_place == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Widget Size -->
+    <div class="aioa-field">
+      <label for="aioa_size">Widget Size</label>
+      <select id="aioa_size" name="aioa_size">
+        {% for val, label in size_choices %}
+          <option value="{{ val }}" {% if settings.aioa_size == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Precise Position Toggle -->
+    <div class="aioa-field aioa-checkbox-field">
+      <label>
+        <input type="checkbox" name="enable_widget_icon_position"
+               id="enable_widget_icon_position"
+               {% if settings.enable_widget_icon_position %}checked{% endif %} />
+        Enable Precise Widget Icon Positioning
+      </label>
+    </div>
+
+    <!-- Precise Position Sub-panel -->
+    <div class="aioa-custom-pos" id="custom-pos-fields"
+         style="{{ '' if settings.enable_widget_icon_position else 'display:none' }}">
+      <div class="aioa-field-row">
+        <div class="aioa-field">
+          <label>Horizontal Direction</label>
+          <select name="to_the_right">
+            <option value="to_the_left"  {% if settings.to_the_right == 'to_the_left'  %}selected{% endif %}>To the Left</option>
+            <option value="to_the_right" {% if settings.to_the_right == 'to_the_right' %}selected{% endif %}>To the Right</option>
+          </select>
+        </div>
+        <div class="aioa-field">
+          <label>Horizontal Offset (px)</label>
+          <input type="number" name="to_the_right_px"
+                 min="0" max="250" value="{{ settings.to_the_right_px }}" />
+        </div>
+      </div>
+      <div class="aioa-field-row">
+        <div class="aioa-field">
+          <label>Vertical Direction</label>
+          <select name="to_the_bottom">
+            <option value="to_the_bottom" {% if settings.to_the_bottom == 'to_the_bottom' %}selected{% endif %}>To the Bottom</option>
+            <option value="to_the_top"    {% if settings.to_the_bottom == 'to_the_top'    %}selected{% endif %}>To the Top</option>
+          </select>
+        </div>
+        <div class="aioa-field">
+          <label>Vertical Offset (px)</label>
+          <input type="number" name="to_the_bottom_px"
+                 min="0" max="250" value="{{ settings.to_the_bottom_px }}" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         ICON TYPE GRID
+         Matches Django's IconSelectWidget render() output exactly:
+         dark purple tile, 115×115, white icons 65×65 inside.
+         ═══════════════════════════════════════════════════════════════ -->
+    <div class="aioa-field">
+      <label>Icon Type</label>
+      <div class="aioa-icon-grid" id="icon-grid">
+        {% for val, img_url in icon_choices %}
+          <label class="aioa-icon-option {% if settings.aioa_icon_type == val %}selected{% endif %}">
+            <input type="radio" name="aioa_icon_type" value="{{ val }}"
+                   {% if settings.aioa_icon_type == val %}checked{% endif %} />
+            <img src="{{ img_url }}" alt="{{ val }}" loading="lazy" />
+            <span class="aioa-checkmark">&#10004;</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Desktop Icon Size (hidden when custom size is ON) -->
+    <div class="aioa-field" id="std-size-field"
+         style="{{ 'display:none' if settings.enable_icon_custom_size else '' }}">
+      <label>Desktop Icon Size</label>
+      <!-- ════════════════════════════════════════════════════════════
+           ICON SIZE VISUAL PICKER
+           Mirrors Django's IconSizeSelectWidget render() exactly:
+           Same 115×115 dark purple tile. Icon image inside scales to
+           the size it represents: Big=85, Medium=65, Default=55,
+           Small=45, ExtraSmall=35. Label in white below icon.
+           ════════════════════════════════════════════════════════════ -->
+      <div class="aioa-icon-size-grid">
+
+        {# Build selected icon URL for the size previews #}
+        {% set ns = namespace(sel_url='') %}
+        {% for val, img_url in icon_choices %}
+          {% if settings.aioa_icon_type == val %}{% set ns.sel_url = img_url %}{% endif %}
+        {% endfor %}
+        {# Fallback to type-1 if nothing matched #}
+        {% if not ns.sel_url %}
+          {% set ns.sel_url = 'https://www.skynettechnologies.com/sites/default/files/aioa-icon-type-1.svg' %}
+        {% endif %}
+
+        {# Size map: key → (px, label) — matches Django's size_map exactly #}
+        {% set sizes = [
+            ('aioa-big-icon',         85, 'Big'),
+            ('aioa-medium-icon',      65, 'Medium'),
+            ('aioa-default-icon',     55, 'Default'),
+            ('aioa-small-icon',       45, 'Small'),
+            ('aioa-extra-small-icon', 35, 'Extra Small'),
+        ] %}
+
+        {% for val, px, lbl in sizes %}
+          <label class="aioa-icon-size-option {% if settings.aioa_icon_size == val %}selected{% endif %}"
+                 data-size="{{ px }}">
+            <input type="radio" name="aioa_icon_size" value="{{ val }}"
+                   {% if settings.aioa_icon_size == val %}checked{% endif %} />
+            <img class="aioa-icon-img-size"
+                 src="{{ ns.sel_url }}"
+                 alt="{{ lbl }}"
+                 style="width:{{ px }}px; height:{{ px }}px;" />
+            <span class="size-checkmark">&#10004;</span>
+          </label>
+        {% endfor %}
+
+      </div>
+    </div>
+
+    <!-- Custom Icon Size Toggle -->
+    <div class="aioa-field aioa-checkbox-field">
+      <label>
+        <input type="checkbox" name="enable_icon_custom_size"
+               id="enable_icon_custom_size"
+               {% if settings.enable_icon_custom_size %}checked{% endif %} />
+        Enable Custom Icon Size
+      </label>
+    </div>
+
+    <!-- Custom Icon Size Sub-panel -->
+    <div class="aioa-custom-size" id="custom-size-field"
+         style="{{ '' if settings.enable_icon_custom_size else 'display:none' }}">
+      <div class="aioa-field">
+        <label>Exact Icon Size (px) — 20 to 150</label>
+        <input type="number" name="aioa_size_value"
+               min="20" max="150" value="{{ settings.aioa_size_value }}" />
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="aioa-actions">
+      <button type="submit" id="aioa-save-btn" class="aioa-btn-save">Save Settings</button>
+      <a href="{{ url_for('all_in_one_accessibility.admin_index') }}" class="aioa-btn-cancel">Cancel</a>
+      <span id="aioa-save-status" class="aioa-save-status"></span>
+    </div>
+
+  </form>
+
+  <!-- Widget Preview
+  <div class="aioa-preview-box">
+    <h3>Widget Preview</h3>
+    <p>The accessibility widget will appear on all wiki pages at the configured position.</p>
+    <div class="aioa-preview-bar">
+      <div class="aioa-preview-tile">
+        <img id="preview-icon"
+             src="https://www.skynettechnologies.com/sites/default/files/{{ settings.aioa_icon_type }}.svg"
+             alt="Widget Preview" style="width:55px;height:55px;" />
+      </div>
+      <span>Position: <strong id="preview-pos">{{ settings.aioa_place.replace('_',' ').title() }}</strong></span>
+    </div>
+  </div> -->
+
+</div>
+
+<script src="{{ url_for('all_in_one_accessibility.static', filename='js/aioa_admin.js') }}"></script>
+</body>
+</html>

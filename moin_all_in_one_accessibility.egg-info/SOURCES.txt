@@ -1,0 +1,17 @@
+LICENSE
+MANIFEST.in
+README.md
+setup.cfg
+setup.py
+moin_all_in_one_accessibility/__init__.py
+moin_all_in_one_accessibility/plugin.py
+moin_all_in_one_accessibility.egg-info/PKG-INFO
+moin_all_in_one_accessibility.egg-info/SOURCES.txt
+moin_all_in_one_accessibility.egg-info/dependency_links.txt
+moin_all_in_one_accessibility.egg-info/requires.txt
+moin_all_in_one_accessibility.egg-info/top_level.txt
+moin_all_in_one_accessibility/static/aioa-logo.svg
+moin_all_in_one_accessibility/static/css/aioa_admin.css
+moin_all_in_one_accessibility/static/js/aioa_admin.js
+moin_all_in_one_accessibility/templates/aioa_admin.html
+moin_all_in_one_accessibility/templates/snippets.html

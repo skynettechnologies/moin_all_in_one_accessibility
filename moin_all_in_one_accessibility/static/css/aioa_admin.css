@@ -1,0 +1,406 @@
+/* aioa_admin.css — All-in-One Accessibility Admin Panel for MoinMoin
+   Matches Django plugin's aioa_admin.css icon styling exactly.
+*/
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f5f6fa;
+  color: #333;
+  margin: 0;
+  padding: 0;
+}
+
+.aioa-wrap {
+  max-width: 860px;
+  margin: 32px auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 16px rgba(0,0,0,.10);
+  padding: 24px 40px 40px;
+}
+
+/* ── Header ── */
+.aioa-header {
+  display: flex;
+  /* flex-direction: column; */
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #f0f0f0;
+  text-align: center;
+}
+.aioa-logo { width: 64px; height: 64px; flex-shrink: 0; display: block; }
+.aioa-header h1 { margin: 0; font-size: 1.6rem; color: #420083; }
+.aioa-sub { margin: 4px 0 0; color: #777; font-size: .9rem; }
+
+/* ── Flash messages ── */
+.aioa-flash {
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+.aioa-flash--success { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #43a047; }
+.aioa-flash--error   { background: #fdecea; color: #c62828; border-left: 4px solid #e53935; }
+
+/* ── Form fields ── */
+.aioa-field { margin-bottom: 22px; }
+.aioa-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 7px;
+  font-size: .92rem;
+  color: #444;
+}
+.aioa-field small {
+  display: block;
+  margin-top: 5px;
+  color: #888;
+  font-size: .82rem;
+}
+.aioa-field input[type="text"],
+.aioa-field input[type="number"],
+.aioa-field select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  font-size: .95rem;
+  transition: border-color .2s;
+  background: #fafafa;
+}
+.aioa-field input:focus,
+.aioa-field select:focus {
+  outline: none;
+  border-color: #420083;
+  background: #fff;
+}
+
+/* ── Color row ── */
+.aioa-color-row { display: flex; align-items: center; gap: 8px; }
+.aioa-hash { font-size: 1.1rem; font-weight: 700; color: #555; }
+.aioa-color-row input { width: 200px; }
+.aioa-color-preview {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #ddd;
+  flex-shrink: 0;
+  transition: background .2s;
+}
+
+/* ── Checkboxes ── */
+.aioa-checkbox-field label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.aioa-checkbox-field input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #420083;
+}
+
+/* ── Custom position / size sub-panels ── */
+.aioa-custom-pos,
+.aioa-custom-size {
+  background: #faf7ff;
+  border: 1px solid #e0d6f5;
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 22px;
+}
+.aioa-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ICON TYPE GRID
+   Matches Django's .icon-select-wrapper + .icon-option exactly:
+   - dark purple (#4B0082) tile, 115×115px, 12px radius
+   - 65×65px icon image centred inside
+   - green border + checkmark when selected
+   ════════════════════════════════════════════════════════════════ */
+.aioa-icon-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;                    /* Django uses margin on each tile, not gap */
+  padding: 8px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background: #fafafa;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* Each icon type tile — exactly mirrors Django's .icon-option */
+.aioa-icon-option {
+  background-color: #4B0082;
+  width: 115px !important;
+  height: 115px;
+  min-width: 115px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  margin: 8px;
+}
+.aioa-icon-option:hover {
+  border-color: #a987d8;
+  box-shadow: 0 0 5px rgba(169,135,216,.6);
+}
+.aioa-icon-option.selected {
+  border-color: #4CAF50;
+  box-shadow: 0 0 5px #4CAF50;
+}
+
+/* Icon image inside type tile — 65×65 matching Django */
+.aioa-icon-option img {
+  width: 65px;
+  height: 65px;
+  display: block;
+}
+
+/* Hidden radio */
+.aioa-icon-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Checkmark badge — matches Django's .checkmark */
+.aioa-checkmark {
+  display: none;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background-color: #4CAF50;
+  color: #fff;
+  font-size: 12px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 50%;
+  box-shadow: 0 0 3px rgba(0,0,0,.3);
+}
+.aioa-icon-option.selected .aioa-checkmark { display: block; }
+
+
+/* ════════════════════════════════════════════════════════════════
+   ICON SIZE GRID
+   Matches Django's .icon-size-select-wrapper + .icon-option:
+   - Same dark purple tile (#4B0082), same dimensions as type tiles
+   - Icon image INSIDE scales to the represented size (85/65/55/45/35px)
+   - Label below the icon in white
+   - Same green border + checkmark when selected
+   ════════════════════════════════════════════════════════════════ */
+.aioa-icon-size-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  padding: 8px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+/* Each icon size tile — same base dimensions as type tile */
+.aioa-icon-size-option {
+  background-color: #4B0082;
+  width: 115px !important;
+  height: 115px;
+  min-width: 115px !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  margin: 8px;
+  gap: 4px;
+}
+.aioa-icon-size-option:hover {
+  border-color: #a987d8;
+  box-shadow: 0 0 5px rgba(169,135,216,.6);
+}
+.aioa-icon-size-option.selected {
+  border-color: #4CAF50;
+  box-shadow: 0 0 5px #4CAF50;
+}
+
+/* The icon image inside size tile — size set inline by template */
+.aioa-icon-size-option img.aioa-icon-img-size {
+  display: block;
+  /* width/height set inline per tile: 85/65/55/45/35px */
+}
+
+/* Hidden radio */
+.aioa-icon-size-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Size label below icon — white text */
+.size-label {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* Checkmark badge on size tile */
+.size-checkmark {
+  display: none;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background-color: #4CAF50;
+  color: #fff;
+  font-size: 12px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 50%;
+  box-shadow: 0 0 3px rgba(0,0,0,.3);
+}
+.aioa-icon-size-option.selected .size-checkmark { display: block; }
+
+
+/* ── Preview box ── */
+.aioa-preview-box {
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px dashed #c5aff0;
+  border-radius: 8px;
+  background: #faf7ff;
+}
+.aioa-preview-box h3 { margin: 0 0 10px; color: #420083; font-size: 1rem; }
+.aioa-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.aioa-preview-tile {
+  background: #4B0082;
+  border-radius: 10px;
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Actions ── */
+.aioa-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+  flex-wrap: wrap;
+}
+.aioa-btn-save {
+  background: #420083;
+  color: #fff;
+  border: none;
+  padding: 11px 28px;
+  border-radius: 7px;
+  font-size: .97rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .18s;
+}
+.aioa-btn-save:hover    { background: #5a00b0; }
+.aioa-btn-save:disabled { background: #9b71c0; cursor: not-allowed; }
+.aioa-btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  padding: 11px 22px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  color: #555;
+  text-decoration: none;
+  font-size: .97rem;
+  transition: background .18s;
+}
+.aioa-btn-cancel:hover { background: #f5f5f5; }
+
+/* Save status indicator */
+.aioa-save-status {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: .88rem;
+  font-weight: 500;
+}
+.aioa-save-status.saving  { display: flex; background: #fffbe6; color: #856404; }
+.aioa-save-status.success { display: flex; background: #e8f5e9; color: #2e7d32; }
+.aioa-save-status.error   { display: flex; background: #fdecea; color: #c62828; }
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .aioa-wrap { margin: 0; border-radius: 0; padding: 22px 18px; }
+  .aioa-field-row { grid-template-columns: 1fr; }
+  .aioa-actions { flex-direction: column; }
+  .aioa-icon-option,
+  .aioa-icon-size-option {
+    width: 80px !important;
+    min-width: 80px !important;
+    height: 80px;
+    margin: 5px;
+  }
+  .aioa-icon-option img { width: 45px; height: 45px; }
+}
+
+/* ── Notices ── */
+.aioa-notices {
+  margin: 0 0 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.aioa-notice-upgrade,
+.aioa-notice-cache {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.aioa-notice-upgrade {
+  background: #fff8e1;
+  border-left: 4px solid #f9a825;
+  color: #5a4000;
+}
+.aioa-notice-upgrade a {
+  color: #1a6fb5;
+  text-decoration: underline;
+}
+.aioa-notice-cache {
+  background: #e8f4fd;
+  border-left: 4px solid #1a91d9;
+  color: #0c3a5a;
+}

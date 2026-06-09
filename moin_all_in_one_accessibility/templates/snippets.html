@@ -1,0 +1,187 @@
+{#
+  wiki_local/snippets.html
+  ========================
+  Copy this file to:
+      <your-wiki-instance>/wiki_local/snippets.html
+
+  This is a COMPLETE replacement of MoinMoin's built-in snippets.html.
+  The All-in-One Accessibility widget <script src="..."> is injected in the
+  {% macro scripts() %} section at the bottom.
+
+  CSP NOTE: MoinMoin enforces a strict Content-Security-Policy that blocks
+  inline scripts. The widget is injected as a plain <script src="..."> tag
+  (exactly like the Odoo plugin's base_url_passing.xml template does) to
+  avoid any CSP violations.
+  If your wikiconfig.py sets a custom CSP, add these to the allowed list:
+      script-src  https://www.skynettechnologies.com
+      font-src    https://www.skynettechnologies.com
+      style-src   https://www.skynettechnologies.com
+      img-src     https://www.skynettechnologies.com
+      connect-src https://ada.skynettechnologies.us
+
+  IMPORTANT: Do NOT use {% extends %} here. This file is used with
+  {% import %} by MoinMoin themes, not {% extends %}.
+#}
+
+{% import theme("utils.html") as utils with context %}
+
+{# Logo in the theme header #}
+{% macro logo() -%}
+    <img src="{{ url_for('static', filename='logos/moinmoin.svg') }}" width=64 id="moin-img-logo" alt="Logo">
+{%- endmacro %}
+
+{# link to favicon inside <head> #}
+{% macro favicon() -%}
+    <link rel="icon" href="{{ url_for('static', filename='logos/favicon.ico') }}">
+{%- endmacro %}
+
+{# Additional HTML tags inside <head> #}
+{% macro head() -%}
+{%- endmacro %}
+
+{# Additional HTML before #moin-header #}
+{% macro before_header() -%}
+{%- endmacro %}
+
+{# Additional HTML after #moin-header #}
+{% macro after_header() -%}
+{%- endmacro %}
+
+{# Additional HTML before #moin-footer #}
+{% macro before_footer() -%}
+{%- endmacro %}
+
+{# Additional HTML after #moin-footer #}
+{% macro after_footer() -%}
+{%- endmacro %}
+
+{# License information in the footer #}
+{% macro license_info() -%}
+{%- endmacro %}
+
+{# Helper macro to create image links #}
+{% macro creditlogo(link, logo, alt, title) %}
+    <a href="{{ link }}" title="{{ title }}"><img src="{{ logo }}" alt="{{ alt }}"></a>
+{% endmacro %}
+
+{# Image links in the footer #}
+{% macro creditlogos(start='<span id="moin-creditlogos">'|safe, end='</span>'|safe) %}
+    {{ start }}
+    {{ creditlogo('https://moinmo.in/', url_for('static', filename='logos/moinmoin_powered.png'),
+       'MoinMoin powered', _('This site uses the MoinMoin Wiki software.')) }}
+    {{ creditlogo('https://moinmo.in/Python', url_for('static', filename='logos/python_powered.png'),
+       'Python powered', _('MoinMoin is written in Python.')) }}
+    {{ end }}
+{% endmacro %}
+
+{# Helper macro to generate text links #}
+{% macro credit(link, text, title) -%}
+    <a href="{{ link }}" title="{{ title }}">{{ text }}</a>
+{%- endmacro %}
+
+{# Text links in the footer #}
+{% macro credits(start='<p id="moin-credits">'|safe, end='</p>'|safe, sep='<span>&bull;</span>'|safe) %}
+    {{ start }}
+    {{ credit('https://moinmo.in/', 'MoinMoin Powered', _('This site uses the MoinMoin Wiki software.')) }}
+    {{ sep }}
+    {{ credit('https://moinmo.in/Python', 'Python Powered', _('MoinMoin is written in Python.')) }}
+    {{ sep }}
+    {{ credit('https://moinmo.in/GPL', 'GPL licensed', 'MoinMoin is GPL licensed.') }}
+    {{ sep }}
+    {{ credit('http://validator.w3.org/check?uri=referer', 'Valid HTML5', 'Click here to validate this page.') }}
+    {{ sep }}
+    Page: {{ "{:.2f} ms".format(clock.delta("total") * 1000.0) }}
+    {{ end }}
+{% endmacro %}
+
+{% macro footer_meta() %}
+    {% if rev %}
+        <p id="moin-pageinfo">
+            {% if cfg.show_interwiki %}
+                {{ cfg.interwikiname }}:
+            {% endif %}
+            {{ item_name }} (rev {{ rev.meta['rev_number'] }}),
+            {{ _("modified") }} {{ rev.meta['mtime']|time_datetime }}
+            {{ _("by") }} {{ utils.editor_info(rev.meta) }}
+            {% if rev.meta['tags'] %}
+                , {{ _("tags:") }}
+                {% for tag in rev.meta['tags'] -%}
+                    <a href="{{ url_for('frontend.tagged_items', tag=tag) }}">{{ tag }}</a>{% if not loop.last %}, {% endif %}
+                {%- endfor -%}
+            {%- endif -%}.
+        </p>
+    {% endif %}
+{% endmacro %}
+
+{# Additional Stylesheets (after theme css, before user css) #}
+{% macro stylesheets() -%}
+{%- endmacro %}
+
+{# ══════════════════════════════════════════════════════════════════════════
+   Additional Javascript — All-in-One Accessibility widget injected here.
+
+   CSP-safe approach (mirrors Odoo's base_url_passing.xml exactly):
+     - Emit a plain <script src="..."> tag — NO inline JS at all.
+     - The widget URL already encodes color, position, icon type etc.
+       via query-string parameters that the Skynet widget reads natively.
+     - If your CSP blocks skynettechnologies.com, add it to your
+       wikiconfig.py CONTENT_SECURITY_POLICY setting.
+   ══════════════════════════════════════════════════════════════════════════ #}
+{% macro scripts() -%}
+    {# ── All-in-One Accessibility Widget (CSP-safe, no inline script) ── #}
+    {# AIOA_WIDGET_SRC is the complete, pre-built URL from plugin.py's        #}
+    {# build_widget_src() — all query params assembled server-side.            #}
+    {# Nothing is concatenated here; the template just emits the value.        #}
+    {% if AIOA_WIDGET_SRC is defined and AIOA_WIDGET_SRC %}
+        <script id="aioa-adawidget"
+                src="{{ AIOA_WIDGET_SRC }}"
+                async></script>
+    {% endif %}
+{%- endmacro %}
+
+{# Header/Sidebar for topside_cms theme #}
+{% macro cms_header() %}
+    <header id="moin-header" lang="{{ theme_supp.user_lang }}" dir="{{ theme_supp.user_dir }}">
+        {% block header %}
+
+            {% if logo() %}
+                <div id="moin-logo">
+                    <a href="{{ url_for('frontend.show_item', item_name=cfg.root_mapping.get('', cfg.default_root)) }}">
+                        {{ logo() }}
+                    </a>
+                </div>
+            {%- endif %}
+
+            {% if cfg.sitename %}
+                <a class="moin-sitename" href="{{ url_for('frontend.show_item', item_name=cfg.root_mapping.get('', cfg.default_root)) }}">
+                    {{ cfg.sitename }}
+                </a>
+                <br>
+            {%- endif %}
+
+            {% if request.user_agent and search_form %}
+                {{ utils.header_search(search_form) }}
+            {% endif %}
+
+            {% if request.user_agent %}
+                <ul id="moin-username" class="moin-header-links">
+                    {{ utils.user_login_logoff() }}
+                </ul>
+            {%- endif %}
+
+            <ul id="moin-navibar" class="moin-header-links panel">
+                <li class="moin-panel-heading">Navigation</li>
+                <li class="wikilink"><a href="{{ url_for('frontend.show_item', item_name='Home') }}">Start</a></li>
+                <li class="wikilink"><a href="{{ url_for('frontend.show_item', item_name='+index') }}">Index</a></li>
+            </ul>
+
+            {{ custom_panels() }}
+
+        {% endblock %}
+    </header>
+    <br>
+{% endmacro %}
+
+{# Custom panel for wiki's that want links to key pages in header or sidebar #}
+{% macro custom_panels() %}
+{% endmacro %}
